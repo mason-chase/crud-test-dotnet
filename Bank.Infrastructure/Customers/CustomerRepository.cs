@@ -1,0 +1,37 @@
+﻿using Bank.DBContext;
+using Bank.Domain.Customers;
+using Microsoft.EntityFrameworkCore;
+
+namespace Bank.Infrastructure.Customers;
+
+public class CustomerRepository : ICustomerRepository
+{
+    private readonly ApplicationDbContext _context;
+
+    public CustomerRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+    public void AddAsync(Customer customer)
+    {
+        _context.AddAsync(customer);
+        _context.SaveChanges();
+    }
+
+    public void DeleteAsync(Customer customer)
+    {
+        _context.Remove(customer);
+        _context.SaveChanges();
+    }
+
+    public IQueryable<Customer> GetAllasync()
+    {
+       return _context.Customers.AsQueryable().AsNoTracking();
+    }
+
+    public void UpdateAsync(Customer customer)
+    {
+        _context.Customers.Update(customer);
+        _context.SaveChanges();
+    }
+}

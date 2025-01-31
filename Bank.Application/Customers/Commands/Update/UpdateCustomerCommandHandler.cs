@@ -15,9 +15,13 @@ public class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustomerComman
     public async Task<Result<int>> Handle(UpdateCustomerCommand request, CancellationToken cancellationToken)
     {
         var customer = await _repository.FindByIdAsyn(request.Id);
+        if (customer == null)
+        {
+            return Result<int>.Failure("Customer does not exists");
+        }
         if (_repository.FindByFilterasync(request.FirstName, request.LastName, request.DateOfBirth))
         {
-            return Result<int>.Failure("Customer already excists");
+            return Result<int>.Failure("Customer already exists");
         }
         customer.Update (request.FirstName,
                          request.LastName,

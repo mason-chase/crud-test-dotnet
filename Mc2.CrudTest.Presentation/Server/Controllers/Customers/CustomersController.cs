@@ -1,5 +1,8 @@
 ﻿using Bank.Application.Customers.Commands.Create;
+using Bank.Application.Customers.Commands.Delete;
 using Bank.Application.Customers.Commands.Update;
+using Bank.Application.Customers.Queries.GetAll;
+using Bank.Application.Customers.Queries.GetById;
 using Mc2.CrudTest.Presentation.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -57,6 +60,43 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers.Customers
                 return BadRequest(Result<string>.Failure("Email must be unique."));
             }
 
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete([FromRoute] int id,
+                                                 CancellationToken cancellationToken)
+        {
+                var command = new DeletCustomerCommand(id);
+
+                var result = await _sender.Send(command, cancellationToken);
+
+                return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new GetByIdQuery(id), cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return NotFound(result);
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("list")]
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new GetAllQuery(), cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                return NotFound(result);
+            }
+
+            return Ok(result.Value);
         }
     }
 }

@@ -7,5 +7,6 @@ public interface ICustomerRepository
 
     void UpdateAsync(Customer customer);
     IQueryable<Customer> GetAllasync();
+    bool FindByFilterasync(string firstName, string lastName, DateTime dateOfBirth);
 
 }

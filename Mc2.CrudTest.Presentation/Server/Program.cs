@@ -35,7 +35,7 @@ namespace Mc2.CrudTest.Presentation
             builder.Services.AddInfrastructure();
 
             var app = builder.Build();
-
+            app.UseMiddleware<ExceptionMiddleware>();
 
             if (app.Environment.IsDevelopment())
             {

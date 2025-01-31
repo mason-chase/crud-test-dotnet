@@ -1,4 +1,5 @@
 ﻿using Bank.Application.Customers.Commands.Create;
+using Mc2.CrudTest.Presentation.Shared;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,7 +9,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddTransient<IRequestHandler<CreateCustomerCommand, int>, CreateCustomerCommandHandler>();
+        services.AddTransient<IRequestHandler<CreateCustomerCommand, Result<int>>, CreateCustomerCommandHandler>();
 
         return services;
     }

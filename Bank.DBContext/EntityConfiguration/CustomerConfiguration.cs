@@ -12,7 +12,7 @@ namespace Bank.DBContext.EntityConfiguration
             builder.HasKey(e => e.Id);
             builder.Property(n => n.Id)
                 .ValueGeneratedOnAdd();
-            builder.Property(e => e.Email).IsRequired();
+            builder.HasIndex(e => e.Email).IsUnique();
             builder.Property(e => e.FirstName).IsRequired();
             builder.Property(e => e.LastName).IsRequired();
             builder.Property(e => e.DateOfBirth).IsRequired();

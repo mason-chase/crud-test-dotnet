@@ -1,6 +1,8 @@
 ﻿using Bank.Application.Customers.Commands.Create;
+using Mc2.CrudTest.Presentation.Shared;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 namespace Mc2.CrudTest.Presentation.Server.Controllers.Customers
 {
     [Route("api/[controller]")]
@@ -18,18 +20,21 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers.Customers
         public async Task<IActionResult> Create([FromBody] CreateCustomerRequest request,
                                                            CancellationToken cancellationToken)
         {
-            var command = new CreateCustomerCommand(request.FirstName, request.LastName,
+            try
+            {
+                var command = new CreateCustomerCommand(request.FirstName, request.LastName,
                                                     request.DateOfBirth, request.PhoneNumber,
                                                     request.Email, request.BankAccountNumber);
 
-            var result = await _sender.Send(command, cancellationToken);
+                var result = await _sender.Send(command, cancellationToken);
 
-            if (result == null)
+                return Ok(result);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("IX_Customers_Email") ?? false)
             {
-                return NotFound(result);
+                return BadRequest(Result<string>.Failure("Email must be unique."));
             }
 
-            return Ok(result);
         }
     }
 }

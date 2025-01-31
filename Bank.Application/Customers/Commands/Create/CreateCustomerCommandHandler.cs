@@ -1,9 +1,10 @@
 ﻿using Bank.Application.Abstraction.Messaging;
 using Bank.Domain.Customers;
+using Mc2.CrudTest.Presentation.Shared;
 
 namespace Bank.Application.Customers.Commands.Create;
 
-public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerCommand, int>
+public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerCommand,Result<int>>
 {
     private readonly ICustomerRepository _repository;
 
@@ -11,8 +12,12 @@ public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerComman
     {
         _repository = repository;
     }
-    public async Task<int> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
+    public async Task<Result<int>> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
+        if (_repository.FindByFilterasync(request.FirstName, request.LastName, request.DateOfBirth))
+        {
+            return Result<int>.Failure("Customer already excists");
+        }
         var customer = Customer.create(request.FirstName,
                                        request.LastName,
                                        request.DateOfBirth,
@@ -20,6 +25,6 @@ public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerComman
                                        request.Email,
                                        request.BankAccount);
         _repository.AddAsync(customer);
-        return customer.Id;
+        return Result<int>.Success(customer.Id);
     }
 }

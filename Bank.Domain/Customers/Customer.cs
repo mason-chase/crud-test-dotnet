@@ -33,6 +33,21 @@ public class Customer
                                   string email,
                                   string bankAccount)
        => new Customer(firstName, lastName, dateOfBirth, phoneNumber, email, bankAccount);
+
+    public void Update(string firstName,
+                       string lastName,
+                       DateTime dateOfBirth,
+                       string phoneNumber,
+                       string email,
+                       string bankAccount)
+    {
+        FirstName = firstName;
+        LastName = lastName;
+        DateOfBirth = dateOfBirth;
+        PhoneNumber = phoneNumber;
+        Email = email;
+        BankAccountNumber = bankAccount;
+    }
 }
 
 

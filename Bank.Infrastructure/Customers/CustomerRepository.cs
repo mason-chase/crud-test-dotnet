@@ -42,4 +42,9 @@ public class CustomerRepository : ICustomerRepository
         _context.Customers.Update(customer);
         _context.SaveChanges();
     }
+
+    public async Task<Customer> FindByIdAsyn(int id)
+    {
+        return await _context.Customers.FindAsync(id);
+    }
 }

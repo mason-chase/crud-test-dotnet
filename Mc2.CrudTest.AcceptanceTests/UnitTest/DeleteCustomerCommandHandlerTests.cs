@@ -3,7 +3,7 @@ using Bank.Domain.Customers;
 using Moq;
 using Xunit;
 
-namespace Bank.Tests.Application.Customers.Commands
+namespace Mc2.CrudTest.AcceptanceTests.UnitTest
 {
     public class DeleteCustomerCommandHandlerTests
     {

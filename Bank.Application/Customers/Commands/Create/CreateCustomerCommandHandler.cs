@@ -14,9 +14,9 @@ public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerComman
     }
     public async Task<Result<int>> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
-        if (_repository.FindByFilterasync(request.FirstName, request.LastName, request.DateOfBirth))
+        if (_repository.FindByFilterasync(null,request.FirstName, request.LastName, request.DateOfBirth))
         {
-            return Result<int>.Failure("Customer already excists");
+            return Result<int>.Failure("Customer already exists");
         }
         var customer = Customer.create(request.FirstName,
                                        request.LastName,

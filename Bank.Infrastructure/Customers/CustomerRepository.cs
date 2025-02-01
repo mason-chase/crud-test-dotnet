@@ -29,12 +29,13 @@ public class CustomerRepository : ICustomerRepository
        return _context.Customers.AsQueryable().AsNoTracking();
     }
 
-    public bool FindByFilterasync(string firstName, string lastName, DateTime dateOfBirth)
+    public bool FindByFilterasync(int? id, string firstName, string lastName, DateTime dateOfBirth)
     {
-            return _context.Customers
-                           .Any(c => c.FirstName == firstName &&
-                                     c.LastName == lastName &&
-                                     c.DateOfBirth == dateOfBirth);
+       return _context.Customers
+                       .Any(c => c.FirstName == firstName &&
+                             c.LastName == lastName &&
+                             c.Id != id &&
+                             c.DateOfBirth.Date.Date == dateOfBirth.Date.Date);
     }
 
     public void UpdateAsync(Customer customer)

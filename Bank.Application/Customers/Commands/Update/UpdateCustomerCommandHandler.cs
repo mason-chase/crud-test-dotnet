@@ -19,7 +19,7 @@ public class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustomerComman
         {
             return Result<int>.Failure("Customer does not exists");
         }
-        if (_repository.FindByFilterasync(request.FirstName, request.LastName, request.DateOfBirth))
+        if (_repository.FindByFilterasync(request.Id,request.FirstName, request.LastName, request.DateOfBirth))
         {
             return Result<int>.Failure("Customer already exists");
         }

@@ -1,4 +1,6 @@
-﻿namespace Mc2.CrudTest.Presentation.Shared;
+﻿using System.Text.Json.Serialization;
+
+namespace Mc2.CrudTest.Presentation.Shared;
 
 public class Result<T>
 {
@@ -6,6 +8,9 @@ public class Result<T>
     public T Value { get; }
     public string Error { get; }
 
+    public Result() { }
+
+    [JsonConstructor]
     private Result(T value, bool isSuccess, string error)
     {
         Value = value;

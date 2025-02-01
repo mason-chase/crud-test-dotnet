@@ -31,6 +31,12 @@ namespace Mc2.CrudTest.Presentation
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Version = "v1" });
             });
+            builder.Services.AddCors(options => options.AddPolicy("AllowAll", option =>
+            {
+                option.AllowAnyHeader();
+                option.AllowAnyMethod();
+                option.AllowAnyOrigin();
+            }));
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure();
 
@@ -57,7 +63,7 @@ namespace Mc2.CrudTest.Presentation
             app.UseStaticFiles();
 
             app.UseRouting();
-
+            app.UseCors("AllowAll");
 
             app.MapRazorPages();
             app.MapControllers();

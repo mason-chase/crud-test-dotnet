@@ -1,0 +1,68 @@
+﻿@page "/create"
+@using Mc2.CrudTest.Presentation.Shared
+@using System.Text.Json
+@inject NavigationManager navManager
+@inject ICostumerService CostumerService
+
+<h3>CreateCustomer</h3>
+
+<EditForm Model="Customer" OnValidSubmit="HandleCreateCustomer">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="form-group">
+        <label for="firstname">First Name</label>
+        <InputText @bind-Value="Customer.FirstName" class="form-control" id="firstname" />
+        <ValidationMessage For="@(() => Customer.FirstName)" />
+    </div>
+    <br />
+    <div class="form-group">
+        <label for="lastname">Last Name</label>
+        <InputText @bind-Value="Customer.LastName" class="form-control" id="lastname" />
+        <ValidationMessage For="@(() => Customer.LastName)" />
+    </div>
+    <br />
+    <div class="form-group">
+        <label for="dateOfBirth">Date of Birth</label>
+        <InputDate @bind-Value="Customer.DateOfBirth" class="form-control" id="dateOfBirth" />
+        <ValidationMessage For="@(() => Customer.DateOfBirth)" />
+    </div>
+    <div class="form-group">
+        <label for="bankAccountNumber">BankAccountNumber</label>
+        <InputText @bind-Value="Customer.BankAccountNumber" class="form-control" id="bankAccountNumber" />
+        <ValidationMessage For="@(() => Customer.BankAccountNumber)" />
+    </div>
+    <div class="form-group">
+        <label for="phoneNumber">PhoneNumber</label>
+        <InputText @bind-Value="Customer.PhoneNumber" class="form-control" id="phoneNumber" />
+        <ValidationMessage For="@(() => Customer.PhoneNumber)" />
+    </div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <InputText @bind-Value="Customer.Email" class="form-control" id="email" />
+        <ValidationMessage For="@(() => Customer.Email)" />
+    </div>
+    <br />
+    <button class="btn btn-primary" type="submit">
+        <span class="oi oi-pencil"></span>
+        Create Customer
+    </button>
+    <button @onclick="BackToList" class="btn btn-outline-secondary" type="button">
+        <span class="oi oi-media-skip-backward"></span>
+        Back To List
+    </button>
+</EditForm>
+
+@code {
+    private CreateCustomerRequest Customer = new CreateCustomerRequest();
+
+    private async Task HandleCreateCustomer()
+    {
+        var responseContent = await CostumerService.Create(Customer);
+        BackToList();
+    }
+
+    private void BackToList()
+    {
+        navManager.NavigateTo("/list");
+    }
+}

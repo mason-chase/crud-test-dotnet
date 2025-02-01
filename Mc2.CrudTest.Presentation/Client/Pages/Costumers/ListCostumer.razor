@@ -1,0 +1,48 @@
+﻿@page "/list"
+@inject ICostumerService CostumerService
+<h3>Listcustomer</h3>
+<a class="btn btn-dark" href="/create"><span class="oi oi-plus" aria-hidden="true"></span> Create </a>
+@if (customerList == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>FirstName</th>
+                <th>LastName</th>
+                <th>PhoneNumber</th>
+                <th>Email</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var customer in customerList)
+            {
+                <tr>
+                    <td>@customer.FirstName</td>
+                    <td>@customer.LastName</td>
+                    <td>@customer.PhoneNumber</td>
+                    <td>@customer.Email</td>
+                    <a class="btn btn-warning" href=""> <span class="oi oi-pencil" aria-hidden="true"></span> Edit </a>
+                    <button class="btn btn-danger" @onclick=@(() => Delete(customer.Id))> <span class="oi oi-delete" aria-hidden="true"></span> Delete </button>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<CustomerGetDto> customerList { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        customerList = await CostumerService.GetList();
+    }
+    private async Task Delete(int authorId)
+    {
+        
+    }
+}

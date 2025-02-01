@@ -38,9 +38,13 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers.Customers
             {
                 return BadRequest(Result<string>.Failure("Email must be unique."));
             }
-
+            catch (Exception ex)
+            {
+                return BadRequest(Result<string>.Failure(ex.Message));
+            }
         }
 
+      
         [HttpPut("{id}")]
         public async Task<IActionResult> Update([FromRoute]int id, [FromBody] UpdateCustomerRequest request,
                                                            CancellationToken cancellationToken)

@@ -2,6 +2,7 @@
 using Bank.Application.Customers.Queries.GetById;
 using Bank.Domain.Customers;
 using Mc2.CrudTest.Presentation.Shared;
+using System.Linq;
 
 namespace Bank.Application.Customers.Queries.GetAll;
 
@@ -17,7 +18,7 @@ public class GetAllQueryHandler : IQueryHandler<GetAllQuery, Result<List<Custome
 
     public async Task<Result<List<CustomerGetDto>>> Handle(GetAllQuery request, CancellationToken cancellationToken)
     {
-        var costumers = _repository.GetAllasync().ToList();
+        var costumers = _repository.GetAllasync().ToList().OrderByDescending(c => c.Id);
         return Result<List<CustomerGetDto>>.Success(costumers.Select(x => new CustomerGetDto
         {
             Id = x.Id,

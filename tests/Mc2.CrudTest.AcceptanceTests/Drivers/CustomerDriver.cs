@@ -1,5 +1,5 @@
-﻿using Newtonsoft.Json;
-using System.Text;
+﻿using Mc2.CrudTest.Presentation.Server.Contracts.DTOs;
+using System.Net.Http.Json;
 
 namespace Mc2.CrudTest.AcceptanceTests.Drivers
 {
@@ -11,6 +11,28 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
         public CustomerDriver(HttpClient client)
         {
             _client = client;
+        }
+
+        public async Task CreateCustomerAsync(string firstName, string lastName, string email, string phone, string iban, DateTime dob)
+        {
+            var payload = new
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                PhoneNumber = phone,
+                BankAccountNumber = iban,
+                DateOfBirth = dob.ToString("yyyy-MM-dd")
+            };
+
+            LastResponse = await _client.PostAsJsonAsync("api/customers", payload);
+        }
+
+        public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)
+        {
+            var response = await _client.GetAsync($"api/customers/{email}");
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadFromJsonAsync<CustomerDto>();
         }
 
         public async Task<string?> GetLastResponseContentAsync()

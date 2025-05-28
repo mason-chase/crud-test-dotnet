@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 
 namespace Mc2.CrudTest.Presentation
 {
-    public class Program
+    public partial class Program
     {
         public static void Main(string[] args)
         {

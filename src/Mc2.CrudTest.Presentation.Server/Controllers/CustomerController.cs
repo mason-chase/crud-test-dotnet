@@ -1,5 +1,7 @@
 using FluentValidation;
+using Mc2.CrudTest.Application.Common.Exceptions;
 using Mc2.CrudTest.Application.Customers.Commands.CreateCustomer;
+using Mc2.CrudTest.Application.Customers.Commands.UpdateCustomer;
 using Mc2.CrudTest.Application.Customers.DTOs;
 using Mc2.CrudTest.Application.Customers.Queries.GetCustomerByEmail;
 using Mc2.CrudTest.Application.Customers.Queries.GetCustomerById;
@@ -31,7 +33,30 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers
             }
             catch (ValidationException ex)
             {
-                return BadRequest(new { Errors = ex.Message });
+                return BadRequest(new { Errors = ex.Errors });
+            }
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCustomerDto dto)
+        {
+            if (id == Guid.Empty || id != dto.Id)
+                return BadRequest();
+
+            var command = new UpdateCustomerCommand(id, dto.FirstName, dto.LastName, dto.Email, dto.PhoneNumber, dto.BankAccountNumber, dto.DateOfBirth);
+
+            try
+            {
+                await _mediator.Send(command);
+                return NoContent();
+            }
+            catch (NotFoundException)
+            {
+                return NotFound();
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new { Errors = ex.Errors });
             }
         }
 

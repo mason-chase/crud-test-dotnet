@@ -8,13 +8,14 @@ namespace Mc2.CrudTest.Application.Customers.Commands.CreateCustomer
 
     public class CreateCustomerCommandValidator : AbstractValidator<CreateCustomerCommand>
     {
+
         public CreateCustomerCommandValidator()
         {
             RuleFor(x => x.FirstName).NotEmpty();
             RuleFor(x => x.LastName).NotEmpty();
             RuleFor(x => x.Email).EmailAddress();
             RuleFor(x => x.PhoneNumber).Must(BeValidIranianMobile).WithMessage("Invalid mobile number");
-            RuleFor(x => x.BankAccountNumber).Must(BeValidIban).WithMessage("Invalid bank account number");
+            RuleFor(x => x.BankAccountNumber).Must(IsValidIranIban).WithMessage("Invalid bank account number");
         }
 
         private bool BeValidIranianMobile(string phone)
@@ -29,12 +30,24 @@ namespace Mc2.CrudTest.Application.Customers.Commands.CreateCustomer
             catch { return false; }
         }
 
-        private bool BeValidIban(string iban)
+        public static bool IsValidIranIban(string iban)
         {
-            var validationResult = IbanNet.Iban.Validator.Validate(iban);
-            return validationResult.IsValid &&
-                   validationResult.Country.TwoLetterISORegionName == "IR" &&
-                   iban.Length == 26; // Iranian IBANs are 26 characters long
+            if (string.IsNullOrWhiteSpace(iban))
+                return false;
+
+            iban = iban.Replace(" ", "").ToUpperInvariant();
+
+            if (iban.Length != 26)
+                return false;
+
+            if (!iban.StartsWith("IR"))
+                return false;
+
+            var bbanPart = iban.Substring(2);
+            if (!System.Text.RegularExpressions.Regex.IsMatch(bbanPart, @"^[0-9A-Z]{24}$"))
+                return false;
+
+            return true;
         }
     }
 }

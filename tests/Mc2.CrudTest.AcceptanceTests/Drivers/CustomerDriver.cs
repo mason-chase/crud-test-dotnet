@@ -1,4 +1,4 @@
-﻿using Mc2.CrudTest.Presentation.Server.Contracts.DTOs;
+﻿using Mc2.CrudTest.Application.Customers.DTOs;
 using System.Net.Http.Json;
 
 namespace Mc2.CrudTest.AcceptanceTests.Drivers
@@ -25,12 +25,12 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
                 DateOfBirth = dob.ToString("yyyy-MM-dd")
             };
 
-            LastResponse = await _client.PostAsJsonAsync("api/customers", payload);
+            LastResponse = await _client.PostAsJsonAsync("api/customer", payload);
         }
 
         public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)
         {
-            var response = await _client.GetAsync($"api/customers/{email}");
+            var response = await _client.GetAsync($"api/customer/by-email?email={Uri.EscapeDataString(email)}");
             if (!response.IsSuccessStatusCode) return null;
             return await response.Content.ReadFromJsonAsync<CustomerDto>();
         }

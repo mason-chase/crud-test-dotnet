@@ -1,6 +1,6 @@
 ﻿namespace Mc2.CrudTest.Presentation.Server.Contracts.DTOs
 {
-    public class CustomerDto
+    public class CreateCustomerDto
     {
         public string FirstName { get; set; } = default!;
         public string LastName { get; set; } = default!;

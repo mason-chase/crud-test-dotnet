@@ -17,7 +17,7 @@
     Then the response status code should be 400
     And the error message should contain "Invalid mobile number"
 
-    Scenario: Reject customer with invalid bank account number
+  Scenario: Reject customer with invalid bank account number
   When I create a customer with:
     | FirstName | LastName | Email            | PhoneNumber    | BankAccountNumber   | DateOfBirth  |
     | Mary      | Smith    | mary@example.com | +989123456789  | INVALIDIBAN         | 1991-03-01   |

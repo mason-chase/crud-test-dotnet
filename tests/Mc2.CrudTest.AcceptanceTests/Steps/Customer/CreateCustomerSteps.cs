@@ -1,7 +1,6 @@
 ﻿using FluentAssertions;
 using Mc2.CrudTest.AcceptanceTests.Drivers;
 using System.Net;
-using System.Threading.Tasks;
 
 namespace Mc2.CrudTest.AcceptanceTests.Steps.Customer
 {

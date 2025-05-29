@@ -27,6 +27,21 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
 
             LastResponse = await _client.PostAsJsonAsync("api/customer", payload);
         }
+        public async Task<HttpResponseMessage> UpdateCustomerAsync(Guid id, string firstName, string lastName, string email, string phone, string iban, DateTime dob)
+        {
+            var payload = new
+            {
+                Id = id,
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                PhoneNumber = phone,
+                BankAccountNumber = iban,
+                DateOfBirth = dob.ToString("yyyy-MM-dd")
+            };
+
+            return await _client.PutAsJsonAsync($"api/customers/{id}", payload);
+        }
 
         public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)
         {

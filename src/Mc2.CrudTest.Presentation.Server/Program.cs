@@ -1,3 +1,5 @@
+using Mc2.CrudTest.Application.Abstractions;
+using Mc2.CrudTest.Infrastructure;
 using Microsoft.AspNetCore.ResponseCompression;
 
 namespace Mc2.CrudTest.Presentation
@@ -15,6 +17,9 @@ namespace Mc2.CrudTest.Presentation
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+
 
             var app = builder.Build();
 

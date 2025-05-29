@@ -2,7 +2,7 @@
 using MediatR;
 using PhoneNumbers;
 
-namespace Mc2.CrudTest.Application.Customers.Commands
+namespace Mc2.CrudTest.Application.Customers.Commands.CreateCustomer
 {
     public record CreateCustomerCommand(string FirstName, string LastName, string Email, string PhoneNumber, string BankAccountNumber, DateTime DateOfBirth) : IRequest<Guid>;
 

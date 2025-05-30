@@ -103,14 +103,14 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
 #line 4
     testRunner.Given("a customer exists with Id \"5F3750A0-FECF-4BB1-B4B4-3D7FC7DCD2B9\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table6 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table7 = new TechTalk.SpecFlow.Table(new string[] {
                             "FirstName",
                             "LastName",
                             "Email",
                             "PhoneNumber",
                             "BankAccountNumber",
                             "DateOfBirth"});
-                table6.AddRow(new string[] {
+                table7.AddRow(new string[] {
                             "John",
                             "Doe",
                             "john@example.com",
@@ -119,7 +119,7 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
                             "1990-01-01"});
 #line 5
     testRunner.When("I update the customer with Id \"5F3750A0-FECF-4BB1-B4B4-3D7FC7DCD2B9\" with valid d" +
-                        "ata", ((string)(null)), table6, "When ");
+                        "ata", ((string)(null)), table7, "When ");
 #line hidden
 #line 9
     testRunner.Then("the update should be successful", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -158,14 +158,14 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
 #line 12
     testRunner.Given("no customer exists with Id \"11111111-1111-1111-1111-111111111111\"", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table7 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table8 = new TechTalk.SpecFlow.Table(new string[] {
                             "FirstName",
                             "LastName",
                             "Email",
                             "PhoneNumber",
                             "BankAccountNumber",
                             "DateOfBirth"});
-                table7.AddRow(new string[] {
+                table8.AddRow(new string[] {
                             "John",
                             "Doe",
                             "john@example.com",
@@ -174,7 +174,7 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
                             "1990-01-01"});
 #line 13
     testRunner.When("I update the customer with Id \"11111111-1111-1111-1111-111111111111\" with valid d" +
-                        "ata", ((string)(null)), table7, "When ");
+                        "ata", ((string)(null)), table8, "When ");
 #line hidden
 #line 17
     testRunner.Then("the update should fail with not found error", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -223,14 +223,14 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
 #line 20
     testRunner.Given(string.Format("a customer exists with Id \"{0}\"", id), ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table8 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table9 = new TechTalk.SpecFlow.Table(new string[] {
                             "FirstName",
                             "LastName",
                             "Email",
                             "PhoneNumber",
                             "BankAccountNumber",
                             "DateOfBirth"});
-                table8.AddRow(new string[] {
+                table9.AddRow(new string[] {
                             string.Format("{0}", firstName),
                             string.Format("{0}", lastName),
                             string.Format("{0}", email),
@@ -238,7 +238,7 @@ namespace Mc2.CrudTest.AcceptanceTests.Features.Customer
                             string.Format("{0}", bankAccountNumber),
                             string.Format("{0}", dateOfBirth)});
 #line 21
-    testRunner.When(string.Format("I update the customer with Id \"{0}\" with invalid data", id), ((string)(null)), table8, "When ");
+    testRunner.When(string.Format("I update the customer with Id \"{0}\" with invalid data", id), ((string)(null)), table9, "When ");
 #line hidden
 #line 25
     testRunner.Then("the update should fail with validation errors", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");

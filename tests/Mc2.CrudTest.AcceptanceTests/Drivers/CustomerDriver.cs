@@ -42,6 +42,7 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
         public async Task<CustomerDto?> GetCustomerAsync(Guid id)
         {
             var response = await _client.GetAsync($"api/customer/{id}");
+            LastResponse = response;
             if (!response.IsSuccessStatusCode) return null;
             return await response.Content.ReadFromJsonAsync<CustomerDto>();
         }

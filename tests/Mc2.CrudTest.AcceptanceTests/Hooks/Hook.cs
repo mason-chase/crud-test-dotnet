@@ -23,20 +23,6 @@ namespace Mc2.CrudTest.AcceptanceTests.Hooks
             _factory = new WebApplicationFactory<Mc2.CrudTest.Presentation.Program>();
 
             var client = _factory.CreateClient();
-
-            Console.WriteLine($"Base Address: {client.BaseAddress}");
-
-            var services = _factory.Services;
-            var routeEndpoints = services.GetService<EndpointDataSource>()?.Endpoints
-                .OfType<RouteEndpoint>()
-                .Select(e => e.RoutePattern.RawText);
-
-            Console.WriteLine("Registered Endpoints:");
-            foreach (var route in routeEndpoints ?? Enumerable.Empty<string>())
-            {
-                Console.WriteLine($" -> {route}");
-            }
-
             var customerDriver = new CustomerDriver(client);
 
             _scenarioContext["HttpClient"] = client;

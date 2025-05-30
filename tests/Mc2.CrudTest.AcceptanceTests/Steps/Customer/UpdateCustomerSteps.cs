@@ -32,29 +32,13 @@ namespace Mc2.CrudTest.AcceptanceTests.Steps.Customer
         [When(@"I update the customer with Id ""(.*)"" with valid data")]
         public async Task WhenIUpdateTheCustomerWithIdWithValidData(string id, Table table)
         {
-            var row = table.Rows[0];
-            var response = await Driver.UpdateCustomerAsync(
-                Guid.Parse(id),
-                row["FirstName"],
-                row["LastName"],
-                row["Email"],
-                row["PhoneNumber"],
-                row["BankAccountNumber"],
-                DateTime.Parse(row["DateOfBirth"]));
+            await Driver.UpdateCustomerAsync(ParseTableToDto(id, table));
         }
 
         [When(@"I update the customer with Id ""(.*)"" with invalid data")]
         public async Task WhenIUpdateTheCustomerWithIdWithInvalidData(string id, Table table)
         {
-            var row = table.Rows[0];
-            var response = await Driver.UpdateCustomerAsync(
-                Guid.Parse(id),
-                row["FirstName"],
-                row["LastName"],
-                row["Email"],
-                row["PhoneNumber"],
-                row["BankAccountNumber"],
-                DateTime.Parse(row["DateOfBirth"]));
+            await Driver.UpdateCustomerAsync(ParseTableToDto(id, table));
         }
 
         [Then(@"the update should be successful")]
@@ -75,7 +59,22 @@ namespace Mc2.CrudTest.AcceptanceTests.Steps.Customer
             Driver.LastResponse.IsSuccessStatusCode.Should().BeFalse();
 
             var content = await Driver.GetLastResponseContentAsync();
-            content.Should().Contain("Errors");
+            content.Should().Contain("errors");
+        }
+
+        private UpdateCustomerDto ParseTableToDto(string id, Table table)
+        {
+            var dto = new UpdateCustomerDto();
+            dto.Id = Guid.Parse(id);
+
+            var row = table.Rows[0];
+            dto.FirstName = row["FirstName"];
+            dto.LastName = row["LastName"];
+            dto.Email = row["Email"];
+            dto.PhoneNumber = row["PhoneNumber"];
+            dto.BankAccountNumber = row["BankAccountNumber"];
+            dto.DateOfBirth = DateTime.Parse(row["DateOfBirth"]);
+            return dto;
         }
     }
 }

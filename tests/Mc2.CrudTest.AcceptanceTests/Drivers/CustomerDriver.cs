@@ -1,4 +1,5 @@
 ﻿using Mc2.CrudTest.Application.Customers.DTOs;
+using Mc2.CrudTest.Presentation.Server.Contracts.DTOs;
 using System.Net.Http.Json;
 
 namespace Mc2.CrudTest.AcceptanceTests.Drivers
@@ -27,20 +28,9 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
 
             LastResponse = await _client.PostAsJsonAsync("api/customer", payload);
         }
-        public async Task<HttpResponseMessage> UpdateCustomerAsync(Guid id, string firstName, string lastName, string email, string phone, string iban, DateTime dob)
+        public async Task UpdateCustomerAsync(UpdateCustomerDto dto)
         {
-            var payload = new
-            {
-                Id = id,
-                FirstName = firstName,
-                LastName = lastName,
-                Email = email,
-                PhoneNumber = phone,
-                BankAccountNumber = iban,
-                DateOfBirth = dob.ToString("yyyy-MM-dd")
-            };
-
-            return await _client.PutAsJsonAsync($"api/customers/{id}", payload);
+            LastResponse = await _client.PutAsJsonAsync($"api/customer/{dto.Id}", dto);
         }
 
         public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)

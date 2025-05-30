@@ -63,19 +63,23 @@ Test automation follows the Given–When–Then format and separates:
 Mc2.CrudTest/
 │
 ├── Application/
+│   ├── Abstractions/
+│   ├── Common/
 │   ├── Customers/
 │   │   ├── Commands/
 │   │   ├── Queries/
-│   │   ├── Validators/
-│   │   └── CustomerDto.cs
+│   │   └── Dtos/
 │
 ├── Domain/
 ├── Infrastructure/
-├── WebAPI/
+├── Server/
+│   └── Contracts/
 │   └── Controllers/
+│   └── Middlewares/
 ├── Tests/
 │   ├── Features/
-│   ├── StepDefinitions/
+│   ├── Steps/
 │   └── Drivers/
+│   └── Hooks/
 └── README.md
 ```

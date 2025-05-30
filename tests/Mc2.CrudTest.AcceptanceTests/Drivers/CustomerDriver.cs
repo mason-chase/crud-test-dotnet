@@ -55,13 +55,15 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
 
         public async Task<Guid> ExtractCustomerIdFromLastResponseAsync()
         {
-            LastResponse.EnsureSuccessStatusCode(); // Will throw if the response is not 2xx
+            LastResponse.EnsureSuccessStatusCode();
 
-            var content = await GetLastResponseContentAsync();
-            var customerId = JsonSerializer.Deserialize<Guid>(content, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            });
+            if (!LastResponse.Headers.Location?.Segments.Last().Any() ?? true)
+                throw new InvalidOperationException("Location header is missing or invalid.");
+
+            var idSegment = LastResponse.Headers.Location.Segments.Last();
+
+            if (!Guid.TryParse(idSegment, out var customerId))
+                throw new FormatException($"Invalid GUID format in Location header: '{idSegment}'");
 
             return customerId;
         }

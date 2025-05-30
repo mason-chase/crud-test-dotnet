@@ -59,6 +59,7 @@ Test automation follows the Given–When–Then format and separates:
 
 ## 📂 Folder Structure
 
+```
 Mc2.CrudTest/
 │
 ├── Application/
@@ -77,3 +78,4 @@ Mc2.CrudTest/
 │   ├── StepDefinitions/
 │   └── Drivers/
 └── README.md
+```

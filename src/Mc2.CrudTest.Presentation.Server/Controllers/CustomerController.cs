@@ -1,6 +1,7 @@
 using FluentValidation;
 using Mc2.CrudTest.Application.Common.Exceptions;
 using Mc2.CrudTest.Application.Customers.Commands.CreateCustomer;
+using Mc2.CrudTest.Application.Customers.Commands.DeleteCustomer;
 using Mc2.CrudTest.Application.Customers.Commands.UpdateCustomer;
 using Mc2.CrudTest.Application.Customers.DTOs;
 using Mc2.CrudTest.Application.Customers.Queries.GetCustomerByEmail;
@@ -57,6 +58,20 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers
             catch (ValidationException ex)
             {
                 return BadRequest(new { Errors = ex.Errors });
+            }
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            try
+            {
+                await _mediator.Send(new DeleteCustomerCommand(id));
+                return NoContent();
+            }
+            catch (NotFoundException)
+            {
+                return NotFound();
             }
         }
 

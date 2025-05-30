@@ -4,6 +4,7 @@ using Mc2.CrudTest.Application.Customers.Commands.CreateCustomer;
 using Mc2.CrudTest.Application.Customers.Commands.DeleteCustomer;
 using Mc2.CrudTest.Application.Customers.Commands.UpdateCustomer;
 using Mc2.CrudTest.Application.Customers.DTOs;
+using Mc2.CrudTest.Application.Customers.Queries.GetAllCustomers;
 using Mc2.CrudTest.Application.Customers.Queries.GetCustomerByEmail;
 using Mc2.CrudTest.Application.Customers.Queries.GetCustomerById;
 using Mc2.CrudTest.Presentation.Server.Contracts.DTOs;
@@ -59,6 +60,13 @@ namespace Mc2.CrudTest.Presentation.Server.Controllers
             {
                 return BadRequest(new { Errors = ex.Errors });
             }
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<List<CustomerDto>>> GetAll()
+        {
+            var result = await _mediator.Send(new GetAllCustomersQuery());
+            return Ok(result);
         }
 
         [HttpDelete("{id:guid}")]

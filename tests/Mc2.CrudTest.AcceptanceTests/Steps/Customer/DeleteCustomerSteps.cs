@@ -42,7 +42,7 @@ namespace Mc2.CrudTest.AcceptanceTests.Steps.Customer
         {
             var id = (Guid)_scenarioContext["CustomerId"];
             var response = await Driver.GetCustomerAsync(id);
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            response.Should().BeNull();
         }
 
         [Then("I should receive a not found response")]

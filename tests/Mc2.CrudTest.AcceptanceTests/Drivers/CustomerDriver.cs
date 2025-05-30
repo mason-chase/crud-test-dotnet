@@ -1,6 +1,7 @@
 ﻿using Mc2.CrudTest.Application.Customers.DTOs;
 using Mc2.CrudTest.Presentation.Server.Contracts.DTOs;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Mc2.CrudTest.AcceptanceTests.Drivers
 {
@@ -33,11 +34,36 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
             LastResponse = await _client.PutAsJsonAsync($"api/customer/{dto.Id}", dto);
         }
 
+        public async Task DeleteCustomerAsync(Guid id)
+        {
+            LastResponse = await _client.DeleteAsync($"api/customer/{id}");
+        }
+
+        public async Task<CustomerDto?> GetCustomerAsync(Guid id)
+        {
+            var response = await _client.GetAsync($"api/customer/{id}");
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadFromJsonAsync<CustomerDto>();
+        }
+
         public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)
         {
             var response = await _client.GetAsync($"api/customer/by-email?email={Uri.EscapeDataString(email)}");
             if (!response.IsSuccessStatusCode) return null;
             return await response.Content.ReadFromJsonAsync<CustomerDto>();
+        }
+
+        public async Task<Guid> ExtractCustomerIdFromLastResponseAsync()
+        {
+            LastResponse.EnsureSuccessStatusCode(); // Will throw if the response is not 2xx
+
+            var content = await GetLastResponseContentAsync();
+            var customerId = JsonSerializer.Deserialize<Guid>(content, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+            return customerId;
         }
 
         public async Task<string?> GetLastResponseContentAsync()

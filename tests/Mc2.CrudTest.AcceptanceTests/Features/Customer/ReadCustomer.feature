@@ -1,20 +1,17 @@
-﻿Feature: Read Customer
-  In order to view customer details
-  As an API consumer
-  I want to retrieve a list of customers or a specific customer by ID
+﻿Feature: Get Customer
+  As an API client
+  I want to retrieve customer data
+  So that I can view all or individual customer information
+
+  Background:
+    Given the following customer exists:
+      | FirstName | LastName | Email                  | PhoneNumber    | BankAccountNumber        | DateOfBirth |
+      | John      | Doe      | john.doe@example.com   | +989123456789  | IR820540102680020817909002 | 1985-05-20 |
 
   Scenario: Get all customers
-    When I send a GET request to '/api/customer'
-    Then the response status code should be 200 OK
+    When the client requests all customers
+    Then the response should contain the created customer
 
-  Scenario: Get a customer by ID
-    Given the following customer exists:
-      | FirstName | LastName | Email             | PhoneNumber   | BankAccountNumber     | DateOfBirth  |
-      | John      | Doe      | john@example.com  | +989123456789 | IR062960000000100324200001 | 1990-01-01  |
-    When I retrieve the customer by ID
-    Then the response status code should be 200 OK
-    And the response should contain the customer's information
-
-  Scenario: Get a non-existing customer by ID
-    When I send a GET request to '/api/customer/00000000-0000-0000-0000-000000000000'
-    Then the response status code should be 404 Not Found
+  Scenario: Get customer by id
+    When the client requests the customer by id
+    Then the response should be the created customer

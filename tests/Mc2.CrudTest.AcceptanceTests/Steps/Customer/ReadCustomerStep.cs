@@ -8,6 +8,7 @@ using TechTalk.SpecFlow.Assist;
 
 namespace Mc2.CrudTest.AcceptanceTests.Steps.Customer
 {
+    [Binding]
     public class ReadCustomerStep
     {
         private readonly ScenarioContext _scenarioContext;

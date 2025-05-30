@@ -46,6 +46,11 @@ namespace Mc2.CrudTest.AcceptanceTests.Drivers
             return await response.Content.ReadFromJsonAsync<CustomerDto>();
         }
 
+        public async Task GetAllCustomersAsync()
+        {
+            LastResponse = await _client.GetAsync("api/customer");
+        }
+
         public async Task<CustomerDto?> GetCustomerByEmailAsync(string email)
         {
             var response = await _client.GetAsync($"api/customer/by-email?email={Uri.EscapeDataString(email)}");

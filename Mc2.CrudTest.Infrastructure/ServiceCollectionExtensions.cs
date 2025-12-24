@@ -11,46 +11,46 @@ namespace Mc2.CrudTest.Infrastructure;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds infrastructure services to the dependency injection container.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <param name="connectionString">The database connection string.</param>
-    /// <returns>The service collection.</returns>
-    public static IServiceCollection AddInfrastructureServices(
-        this IServiceCollection services,
-        string connectionString)
-    {
-        // Register DbContext
-        services.AddDbContext<CrudTestDbContext>(options =>
-            options.UseSqlServer(connectionString,
-                sqlServerOptionsAction: sqlOptions =>
-                {
-                    sqlOptions.MigrationsAssembly(typeof(CrudTestDbContext).Assembly.GetName().Name);
-                    sqlOptions.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelaySeconds: 5, errorNumbersToAdd: null);
-                }));
+	/// <summary>
+	/// Adds infrastructure services to the dependency injection container.
+	/// </summary>
+	/// <param name="services">The service collection.</param>
+	/// <param name="connectionString">The database connection string.</param>
+	/// <returns>The service collection.</returns>
+	public static IServiceCollection AddInfrastructureServices(
+	    this IServiceCollection services,
+	    string connectionString)
+	{
+		// Register DbContext
+		services.AddDbContext<CrudTestDbContext>(options =>
+		    options.UseSqlServer(connectionString,
+		        sqlServerOptionsAction: sqlOptions =>
+		        {
+			        sqlOptions.MigrationsAssembly(typeof(CrudTestDbContext).Assembly.GetName().Name);
+			        sqlOptions.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelaySeconds: 5, errorNumbersToAdd: null);
+		        }));
 
-        // Register repositories
-        services.AddScoped<ICustomerRepository, CustomerRepository>();
+		// Register repositories
+		services.AddScoped<ICustomerRepository, CustomerRepository>();
 
-        return services;
-    }
+		return services;
+	}
 
-    /// <summary>
-    /// Adds infrastructure services with in-memory database for testing.
-    /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <returns>The service collection.</returns>
-    public static IServiceCollection AddInfrastructureServicesForTesting(
-        this IServiceCollection services)
-    {
-        // Register in-memory DbContext
-        services.AddDbContext<CrudTestDbContext>(options =>
-            options.UseInMemoryDatabase("CrudTestDb"));
+	/// <summary>
+	/// Adds infrastructure services with in-memory database for testing.
+	/// </summary>
+	/// <param name="services">The service collection.</param>
+	/// <returns>The service collection.</returns>
+	public static IServiceCollection AddInfrastructureServicesForTesting(
+	    this IServiceCollection services)
+	{
+		// Register in-memory DbContext
+		services.AddDbContext<CrudTestDbContext>(options =>
+		    options.UseInMemoryDatabase("CrudTestDb"));
 
-        // Register repositories
-        services.AddScoped<ICustomerRepository, CustomerRepository>();
+		// Register repositories
+		services.AddScoped<ICustomerRepository, CustomerRepository>();
 
-        return services;
-    }
+		return services;
+	}
 }

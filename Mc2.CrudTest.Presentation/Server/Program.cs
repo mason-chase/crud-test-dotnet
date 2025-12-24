@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.ResponseCompression;
+using Mc2.CrudTest.Application;
+using Mc2.CrudTest.Infrastructure;
 
 namespace Mc2.CrudTest.Presentation
 {
@@ -9,9 +10,27 @@ namespace Mc2.CrudTest.Presentation
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
+
+            // Add application services (CQRS, MediatR, Validation)
+            builder.Services.AddApplicationServices();
+
+            // Add infrastructure services (Database, Repositories)
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+                ?? "Server=(localdb)\\mssqllocaldb;Database=CrudTestDb;Trusted_Connection=true;";
+            builder.Services.AddInfrastructureServices(connectionString);
+
+            // Add CORS if needed
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                        .AllowAnyMethod()
+                        .AllowAnyHeader();
+                });
+            });
 
             var app = builder.Build();
 
@@ -23,17 +42,14 @@ namespace Mc2.CrudTest.Presentation
             else
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
-
             app.UseBlazorFrameworkFiles();
             app.UseStaticFiles();
-
             app.UseRouting();
-
+            app.UseCors("AllowAll");
 
             app.MapRazorPages();
             app.MapControllers();

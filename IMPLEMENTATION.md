@@ -66,6 +66,7 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 ## Key Features Implemented
 
 ### ✅ Customer Model
+
 - FirstName, LastName, DateOfBirth
 - PhoneNumber (mobile only, validated with LibPhoneNumber)
 - Email (unique, valid email format)
@@ -73,6 +74,7 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 - Audit fields: CreatedAt, UpdatedAt
 
 ### ✅ Validation Rules
+
 1. **Email**: Must be valid and unique in database
 2. **Phone Number**: Must be valid mobile number (not landline) - validated using Google LibPhoneNumber
 3. **Bank Account**: Must be valid IBAN format
@@ -81,15 +83,16 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 
 ### ✅ API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/customers` | Get all customers |
-| GET | `/api/customers/{id}` | Get customer by ID |
-| POST | `/api/customers` | Create new customer |
-| PUT | `/api/customers/{id}` | Update existing customer |
-| DELETE | `/api/customers/{id}` | Delete customer |
+| Method | Endpoint              | Description              |
+| ------ | --------------------- | ------------------------ |
+| GET    | `/api/customers`      | Get all customers        |
+| GET    | `/api/customers/{id}` | Get customer by ID       |
+| POST   | `/api/customers`      | Create new customer      |
+| PUT    | `/api/customers/{id}` | Update existing customer |
+| DELETE | `/api/customers/{id}` | Delete customer          |
 
 ### ✅ HTTP Status Codes
+
 - `200 OK` - Successful GET and PUT
 - `201 Created` - Successful POST (with Location header)
 - `204 No Content` - Successful DELETE
@@ -98,6 +101,7 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 - `500 Internal Server Error` - Server errors
 
 ### ✅ BDD Scenarios Covered
+
 1. Create new customer successfully
 2. Prevent duplicate emails
 3. Prevent duplicate customers (name + DOB)
@@ -112,6 +116,7 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 ## Database Configuration
 
 ### Entity Indexes
+
 ```
 Primary Key: Customer.Id (GUID)
 
@@ -131,23 +136,103 @@ Column Constraints:
 ```
 
 ### Connection String
+
 Development (LocalDB):
+
 ```
 Server=(localdb)\mssqllocaldb;Database=CrudTestDb;Trusted_Connection=true;
 ```
 
+## Environment Configuration
+
+### Overview
+
+Sensitive configuration values (database credentials, connection details) are extracted from the `docker-compose.yml` file into environment variables for improved security and flexibility.
+
+### Files
+
+- `.env`: Local environment configuration (git-ignored) - contains actual values for development
+- `.env.example`: Template file (committed to git) - shows required configuration variables
+
+### Configuration Variables
+
+```env
+# Database Configuration
+MSSQL_SA_PASSWORD=YourSecurePassword123!
+MSSQL_PID=Developer
+MSSQL_ACCEPT_EULA=Y
+
+# Application Configuration
+ASPNETCORE_ENVIRONMENT=Production
+DB_SERVER=mssql
+DB_PORT=1433
+DB_NAME=CrudTestDb
+DB_USER=sa
+DB_PASSWORD=YourSecurePassword123!
+
+# Network
+ASPNETCORE_URLS=http://+:80
+```
+
+### Docker Compose Integration
+
+The `docker-compose.yml` file now uses environment variable substitution with `${VARIABLE_NAME}` syntax:
+
+```yaml
+services:
+  mssql:
+    environment:
+      ACCEPT_EULA: ${MSSQL_ACCEPT_EULA}
+      SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: ${MSSQL_PID}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P '${MSSQL_SA_PASSWORD}' -Q 'SELECT 1'",
+        ]
+
+  app:
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__DefaultConnection: "Server=${DB_SERVER},${DB_PORT};Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};"
+```
+
+### Setup Instructions
+
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Update values in `.env` with your actual configuration
+3. Run Docker Compose:
+   ```bash
+   docker-compose up -d
+   ```
+
+### Security Best Practices
+
+- ✅ Sensitive credentials are NOT stored in version control
+- ✅ `.env` file is git-ignored
+- ✅ `.env.example` serves as template documentation
+- ✅ Environment variables separate configuration from code
+- ✅ Different values can be used for development, staging, and production
+
 ## Running the Application
 
 ### Prerequisites
+
 - .NET 7.0 SDK
 - SQL Server LocalDB or SQL Server instance
 
 ### Build
+
 ```bash
 dotnet build
 ```
 
 ### Run Server
+
 ```bash
 cd Mc2.CrudTest.Presentation/Server
 dotnet run
@@ -156,6 +241,7 @@ dotnet run
 Server will run on: `https://localhost:5001`
 
 ### Run Acceptance Tests
+
 ```bash
 dotnet test Mc2.CrudTest.AcceptanceTests
 ```
@@ -163,24 +249,30 @@ dotnet test Mc2.CrudTest.AcceptanceTests
 ## Design Patterns & Principles
 
 ### 1. **Clean Architecture**
+
 Each layer has a specific responsibility:
+
 - **Domain**: Contains business rules, entities, and interfaces
 - **Application**: Orchestrates operations using CQRS
 - **Infrastructure**: Implements data persistence
 - **Presentation**: Exposes API endpoints
 
 ### 2. **CQRS (Command Query Responsibility Separation)**
+
 - **Commands**: CreateCustomerCommand, UpdateCustomerCommand, DeleteCustomerCommand
 - **Queries**: GetCustomerByIdQuery, GetAllCustomersQuery
 - MediatR pipelines for request handling
 
 ### 3. **Domain-Driven Design**
+
 - **Entities**: Customer with Factory method (Create) and Update method
 - **Value Objects**: Phone validation encapsulated in validators
 - **Domain Exceptions**: Specific exceptions for business rule violations
 
 ### 4. **Dependency Injection**
+
 Each layer registers its services:
+
 ```csharp
 // Application layer
 builder.Services.AddApplicationServices();
@@ -190,7 +282,9 @@ builder.Services.AddInfrastructureServices(connectionString);
 ```
 
 ### 5. **Validation**
+
 Multi-layered validation:
+
 - DTO Validators (FluentValidation)
 - Custom validation rules in Application Commands
 - Database constraints
@@ -207,6 +301,7 @@ Each commit demonstrates clear decision-making:
 6. **Testing**: BDD scenarios and step definitions
 
 Each commit message includes:
+
 - What was done
 - Why it was done this way
 - Technical details of implementation
@@ -214,35 +309,26 @@ Each commit message includes:
 ## Error Handling
 
 ### Application Errors
+
 - `CustomerNotFoundException`: When customer not found
 - `DuplicateEmailException`: When email already exists
 - `DuplicateCustomerException`: When customer (name + DOB) already exists
 
 ### Validation Errors
+
 - Custom validation messages for each field
 - Property-level error responses in API
 
 ## Future Enhancements
 
 ### Optional: Blazor Frontend
+
 - CRUD operations UI
 - Real-time validation
 - Customer dashboard
 
-### Optional: Docker Compose
-```yaml
-version: '3.8'
-services:
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      SA_PASSWORD: "YourPassword@123"
-      ACCEPT_EULA: "Y"
-    ports:
-      - "1433:1433"
-```
-
 ### Optional: Event Sourcing
+
 - Log all customer state changes
 - Audit trail implementation
 - Event-based integration
@@ -257,11 +343,13 @@ services:
 ## Testing Strategy
 
 ### BDD Acceptance Tests
+
 - SpecFlow features define business requirements
 - Step definitions execute against real domain logic
 - In-memory database for fast, isolated testing
 
 ### Coverage
+
 - ✅ CRUD operations (Create, Read, Update, Delete)
 - ✅ Validation rules
 - ✅ Uniqueness constraints

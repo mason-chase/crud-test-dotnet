@@ -6,9 +6,9 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: crud_test_mssql
     environment:
-      ACCEPT_EULA: Y
-      SA_PASSWORD: "YourSecurePassword123!"
-      MSSQL_PID: Developer
+      ACCEPT_EULA: ${MSSQL_ACCEPT_EULA}
+      SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: ${MSSQL_PID}
     ports:
       - "1433:1433"
     volumes:
@@ -16,7 +16,7 @@ services:
     networks:
       - crud-test-network
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'YourSecurePassword123!' -Q 'SELECT 1'"]
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P '${MSSQL_SA_PASSWORD}' -Q 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -28,8 +28,8 @@ services:
       dockerfile: Dockerfile
     container_name: crud_test_app
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Server=mssql,1433;Database=CrudTestDb;User Id=sa;Password=YourSecurePassword123!;"
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__DefaultConnection: "Server=${DB_SERVER},${DB_PORT};Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};"
     ports:
       - "80:80"
       - "443:443"

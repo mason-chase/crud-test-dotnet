@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Mc2.CrudTest.Application.Commands;
 using Mc2.CrudTest.Application.DTOs;
 using Mc2.CrudTest.Application.Validators;
 
@@ -21,9 +22,13 @@ public static class ServiceCollectionExtensions
 		// Register MediatR for CQRS pattern
 		services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(ServiceCollectionExtensions).Assembly));
 
-		// Register FluentValidation validators
+		// Register FluentValidation validators for DTOs
 		services.AddValidatorsFromAssemblyContaining<CreateCustomerDtoValidator>();
 		services.AddValidatorsFromAssemblyContaining<UpdateCustomerDtoValidator>();
+
+		// Register FluentValidation validators for Commands
+		services.AddValidatorsFromAssemblyContaining<CreateCustomerCommandValidator>();
+		services.AddValidatorsFromAssemblyContaining<UpdateCustomerCommandValidator>();
 
 		// Optional: Add validation behavior for MediatR pipeline
 		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

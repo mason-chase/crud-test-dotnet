@@ -31,6 +31,13 @@ public class CustomerRepository : ICustomerRepository
 	public async Task UpdateAsync(Customer customer, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(customer);
+		// Detach any existing customer with the same ID to avoid tracking conflicts
+		var existingEntry = _context.ChangeTracker.Entries<Customer>()
+			.FirstOrDefault(e => e.Entity.Id == customer.Id);
+		if (existingEntry != null)
+		{
+			existingEntry.State = EntityState.Detached;
+		}
 		_context.Customers.Update(customer);
 		await _context.SaveChangesAsync(cancellationToken);
 	}

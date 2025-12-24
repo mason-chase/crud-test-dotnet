@@ -34,12 +34,52 @@ public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
 		RuleFor(x => x.Email)
 		    .NotEmpty().WithMessage("Email is required.")
 		    .EmailAddress().WithMessage("Email must be a valid email address.")
+		    .Custom(ValidateEmail)
 		    .MaximumLength(255).WithMessage("Email must not exceed 255 characters.");
 
 		RuleFor(x => x.BankAccountNumber)
 		    .NotEmpty().WithMessage("Bank account number is required.")
 		    .MaximumLength(34).WithMessage("Bank account number must not exceed 34 characters.")
 		    .Custom(ValidateBankAccountNumber);
+	}
+
+	/// <summary>
+	/// Validates that the email is a proper email format.
+	/// </summary>
+	private void ValidateEmail(string email, ValidationContext<CreateCustomerDto> context)
+	{
+		if (string.IsNullOrWhiteSpace(email))
+		{
+			return;
+		}
+
+		// Check if email contains @ and has proper format
+		if (!email.Contains("@"))
+		{
+			context.AddFailure("Email", "Email must contain '@' symbol.");
+			return;
+		}
+
+		var parts = email.Split('@');
+		if (parts.Length != 2 || string.IsNullOrEmpty(parts[0]) || string.IsNullOrEmpty(parts[1]))
+		{
+			context.AddFailure("Email", "Email format is invalid.");
+			return;
+		}
+
+		// Check if domain has at least one dot
+		if (!parts[1].Contains("."))
+		{
+			context.AddFailure("Email", "Email domain must contain a dot.");
+			return;
+		}
+
+		// Check domain parts
+		var domainParts = parts[1].Split('.');
+		if (domainParts.Any(p => string.IsNullOrEmpty(p)))
+		{
+			context.AddFailure("Email", "Email domain format is invalid.");
+		}
 	}
 
 	/// <summary>

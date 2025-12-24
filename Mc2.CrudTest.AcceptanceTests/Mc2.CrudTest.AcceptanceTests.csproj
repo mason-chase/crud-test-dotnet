@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net6.0</TargetFramework>
+        <TargetFramework>net7.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
@@ -23,6 +23,13 @@
         <PackageReference Include="FluentValidation" Version="11.5.1" />
         <PackageReference Include="libphonenumber-csharp" Version="8.13.22" />
         <PackageReference Include="MediatR" Version="12.1.1" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="7.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../Mc2.CrudTest.Application/Mc2.CrudTest.Application.csproj" />
+        <ProjectReference Include="../Mc2.CrudTest.Infrastructure/Mc2.CrudTest.Infrastructure.csproj" />
+        <ProjectReference Include="../Mc2.CrudTest.Domain/Mc2.CrudTest.Domain.csproj" />
     </ItemGroup>
 
 </Project>

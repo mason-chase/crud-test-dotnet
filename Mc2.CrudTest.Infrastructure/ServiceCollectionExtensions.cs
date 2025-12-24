@@ -27,7 +27,7 @@ public static class ServiceCollectionExtensions
 		        sqlServerOptionsAction: sqlOptions =>
 		        {
 			        sqlOptions.MigrationsAssembly(typeof(CrudTestDbContext).Assembly.GetName().Name);
-			        sqlOptions.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelaySeconds: 5, errorNumbersToAdd: null);
+			        sqlOptions.EnableRetryOnFailure(maxRetryCount: 3);
 		        }));
 
 		// Register repositories

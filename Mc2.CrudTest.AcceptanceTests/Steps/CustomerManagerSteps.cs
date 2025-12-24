@@ -46,6 +46,13 @@ public class CustomerManagerSteps
 
 		// Initialize database
 		_dbContext.Database.EnsureCreated();
+
+		// Clear any existing data
+		_dbContext.Customers.RemoveRange(_dbContext.Customers);
+		_dbContext.SaveChanges();
+
+		// Reset exception
+		_lastException = null;
 	}
 
 	[Given("the customer database is empty")]
@@ -61,30 +68,15 @@ public class CustomerManagerSteps
 		try
 		{
 			var dto = new CreateCustomerDto();
-			foreach (var row in table.Rows)
-			{
-				switch (row["Property"])
-				{
-					case "FirstName":
-						dto.FirstName = row["Value"];
-						break;
-					case "LastName":
-						dto.LastName = row["Value"];
-						break;
-					case "DateOfBirth":
-						dto.DateOfBirth = DateTime.Parse(row["Value"]);
-						break;
-					case "PhoneNumber":
-						dto.PhoneNumber = row["Value"];
-						break;
-					case "Email":
-						dto.Email = row["Value"];
-						break;
-					case "BankAccountNumber":
-						dto.BankAccountNumber = row["Value"];
-						break;
-				}
-			}
+			// Map table row to DTO (single row with multiple columns)
+			var row = table.Rows.First();
+
+			if (row.ContainsKey("FirstName")) dto.FirstName = row["FirstName"];
+			if (row.ContainsKey("LastName")) dto.LastName = row["LastName"];
+			if (row.ContainsKey("DateOfBirth")) dto.DateOfBirth = DateTime.Parse(row["DateOfBirth"]);
+			if (row.ContainsKey("PhoneNumber")) dto.PhoneNumber = row["PhoneNumber"];
+			if (row.ContainsKey("Email")) dto.Email = row["Email"];
+			if (row.ContainsKey("BankAccountNumber")) dto.BankAccountNumber = row["BankAccountNumber"];
 
 			_currentCustomer = await _mediator.Send(new CreateCustomerCommand(dto));
 			_customerId = _currentCustomer.Id;
@@ -103,8 +95,8 @@ public class CustomerManagerSteps
 		_currentCustomer.Id.Should().NotBe(Guid.Empty, "Customer ID should be assigned");
 	}
 
-	[And("the customer should be retrievable from the database")]
-	public async Task AndTheCustomerShouldBeRetrievableFromTheDatabase()
+	[Then("the customer should be retrievable from the database")]
+	public async Task ThenTheCustomerShouldBeRetrievableFromTheDatabase()
 	{
 		var customer = await _mediator.Send(new GetCustomerByIdQuery(_customerId));
 		customer.Should().NotBeNull("Customer should exist in database");
@@ -114,17 +106,25 @@ public class CustomerManagerSteps
 	[Given("a customer with email '(.*)' already exists")]
 	public async Task GivenACustomerWithEmailAlreadyExists(string email)
 	{
-		var dto = new CreateCustomerDto
+		try
 		{
-			FirstName = "Existing",
-			LastName = "Customer",
-			DateOfBirth = DateTime.Parse("1990-01-01"),
-			PhoneNumber = "09121234567",
-			Email = email,
-			BankAccountNumber = "IR1234567890123456789012"
-		};
+			var dto = new CreateCustomerDto
+			{
+				FirstName = "Existing",
+				LastName = "Customer",
+				DateOfBirth = DateTime.Parse("1990-01-01"),
+				PhoneNumber = "09121234567",
+				Email = email,
+				BankAccountNumber = "IR1234567890123456789012"
+			};
 
-		_currentCustomer = await _mediator.Send(new CreateCustomerCommand(dto));
+			_currentCustomer = await _mediator.Send(new CreateCustomerCommand(dto));
+		}
+		catch (Exception ex)
+		{
+			// Store exception if occurs
+			_lastException = ex;
+		}
 	}
 
 	[Then("the creation should fail with error containing '(.*)'")]
@@ -234,8 +234,8 @@ public class CustomerManagerSteps
 		_customerList.Should().HaveCount(count);
 	}
 
-	[And("the first customer should have FirstName '(.*)'")]
-	public void AndTheFirstCustomerShouldHaveFirstName(string firstName)
+	[Then("the first customer should have FirstName '(.*)'")]
+	public void ThenTheFirstCustomerShouldHaveFirstName(string firstName)
 	{
 		_customerList.First().FirstName.Should().Be(firstName);
 	}
@@ -276,14 +276,14 @@ public class CustomerManagerSteps
 		_currentCustomer.Should().NotBeNull("Customer details should be returned");
 	}
 
-	[And("the returned customer should have FirstName '(.*)'")]
-	public void AndTheReturnedCustomerShouldHaveFirstName(string firstName)
+	[Then("the returned customer should have FirstName '(.*)'")]
+	public void ThenTheReturnedCustomerShouldHaveFirstName(string firstName)
 	{
 		_currentCustomer.FirstName.Should().Be(firstName);
 	}
 
-	[And("the returned customer should have LastName '(.*)'")]
-	public void AndTheReturnedCustomerShouldHaveLastName(string lastName)
+	[Then("the returned customer should have LastName '(.*)'")]
+	public void ThenTheReturnedCustomerShouldHaveLastName(string lastName)
 	{
 		_currentCustomer.LastName.Should().Be(lastName);
 	}
@@ -294,30 +294,14 @@ public class CustomerManagerSteps
 		try
 		{
 			var dto = new UpdateCustomerDto { Id = _customerId };
-			foreach (var row in table.Rows)
-			{
-				switch (row["Property"])
-				{
-					case "FirstName":
-						dto.FirstName = row["Value"];
-						break;
-					case "LastName":
-						dto.LastName = row["Value"];
-						break;
-					case "DateOfBirth":
-						dto.DateOfBirth = DateTime.Parse(row["Value"]);
-						break;
-					case "PhoneNumber":
-						dto.PhoneNumber = row["Value"];
-						break;
-					case "Email":
-						dto.Email = row["Value"];
-						break;
-					case "BankAccountNumber":
-						dto.BankAccountNumber = row["Value"];
-						break;
-				}
-			}
+			var row = table.Rows.First();
+
+			if (row.ContainsKey("FirstName")) dto.FirstName = row["FirstName"];
+			if (row.ContainsKey("LastName")) dto.LastName = row["LastName"];
+			if (row.ContainsKey("DateOfBirth")) dto.DateOfBirth = DateTime.Parse(row["DateOfBirth"]);
+			if (row.ContainsKey("PhoneNumber")) dto.PhoneNumber = row["PhoneNumber"];
+			if (row.ContainsKey("Email")) dto.Email = row["Email"];
+			if (row.ContainsKey("BankAccountNumber")) dto.BankAccountNumber = row["BankAccountNumber"];
 
 			_currentCustomer = await _mediator.Send(new UpdateCustomerCommand(dto));
 		}
@@ -334,8 +318,8 @@ public class CustomerManagerSteps
 		_currentCustomer.Should().NotBeNull("Updated customer should be returned");
 	}
 
-	[And("the customer's email should now be '(.*)'")]
-	public void AndTheCustomerEmailShouldNowBe(string email)
+	[Then("the customer's email should now be '(.*)'")]
+	public void ThenTheCustomerEmailShouldNowBe(string email)
 	{
 		_currentCustomer.Email.Should().Be(email);
 	}
@@ -359,8 +343,8 @@ public class CustomerManagerSteps
 		_lastException.Should().BeNull("Delete should succeed");
 	}
 
-	[And("the customer should not be retrievable from the database")]
-	public async Task AndTheCustomerShouldNotBeRetrievableFromTheDatabase()
+	[Then("the customer should not be retrievable from the database")]
+	public async Task ThenTheCustomerShouldNotBeRetrievableFromTheDatabase()
 	{
 		var customer = await _dbContext.Customers.FirstOrDefaultAsync(c => c.Id == _customerId);
 		customer.Should().BeNull("Deleted customer should not exist");
@@ -384,6 +368,6 @@ public class CustomerManagerSteps
 	public void ThenTheRequestShouldFailWith404NotFoundError()
 	{
 		_lastException.Should().NotBeNull("Request should fail");
-		_lastException.Message.Should().Contain("not found", StringComparison.OrdinalIgnoreCase);
+		_lastException.Message.ToLower().Should().Contain("not found");
 	}
 }

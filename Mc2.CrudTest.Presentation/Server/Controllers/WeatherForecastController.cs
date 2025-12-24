@@ -1,5 +1,5 @@
-using Mc2.CrudTest.Presentation.Shared;
 using Microsoft.AspNetCore.Mvc;
+using Mc2.CrudTest.Presentation.Server.Models;
 
 namespace Mc2.CrudTest.Presentation.Server.Controllers
 {

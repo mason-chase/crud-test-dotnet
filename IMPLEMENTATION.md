@@ -43,6 +43,14 @@ Mc2.CrudTest.Presentation.Server/         (REST API)
 └── Controllers/
     └── CustomersController.cs            (RESTful endpoints with proper HTTP status codes)
 
+Mc2.CrudTest.UnitTests/                   (Unit Tests)
+├── Domain/
+│   └── CustomerEntityTests.cs            (Entity business logic tests)
+├── Application/
+│   └── CreateCustomerCommandValidatorTests.cs (Command validator tests)
+└── Infrastructure/
+    └── CrudTestDbContextTests.cs         (Data context tests)
+
 Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 ├── Features/
 │   └── CustomerManager.feature           (Gherkin scenarios)
@@ -62,6 +70,7 @@ Mc2.CrudTest.AcceptanceTests/             (BDD Tests)
 - **SpecFlow 3.9** - BDD acceptance testing
 - **NUnit 3.13** - Unit testing framework
 - **FluentAssertions 6.2** - Fluent assertion library
+- **Moq 4.18** - Mocking framework for unit tests
 
 ## Key Features Implemented
 
@@ -239,6 +248,55 @@ dotnet run
 ```
 
 Server will run on: `https://localhost:5001`
+
+## Testing Strategy
+
+### Unit Tests (Mc2.CrudTest.UnitTests)
+
+Comprehensive unit tests covering each layer of the application:
+
+#### Domain Layer Tests
+- `CustomerEntityTests`: Tests for Customer entity factory and update methods
+  - Valid entity creation
+  - Null/invalid input validation
+  - Entity state changes
+  - Business rule enforcement
+
+#### Application Layer Tests
+- `CreateCustomerCommandValidatorTests`: Tests for command validation
+  - Valid command validation
+  - Field-level validation (email format, IBAN format)
+  - Date range validation (DateOfBirth)
+  - Required field validation
+  - Phone number format validation (mobile only)
+
+#### Infrastructure Layer Tests
+- `CrudTestDbContextTests`: Tests for database context configuration
+  - DbContext initialization
+  - Entity mapping verification
+  - In-memory database setup for isolated testing
+
+#### Test Framework Stack
+- **NUnit**: Primary unit testing framework
+- **FluentAssertions**: Fluent API for readable assertions
+- **Moq**: Mocking framework for isolating dependencies
+
+### Running Tests
+
+**Unit Tests:**
+```bash
+dotnet test Mc2.CrudTest.UnitTests
+```
+
+**Acceptance Tests:**
+```bash
+dotnet test Mc2.CrudTest.AcceptanceTests
+```
+
+**All Tests:**
+```bash
+dotnet test
+```
 
 ### Run Acceptance Tests
 

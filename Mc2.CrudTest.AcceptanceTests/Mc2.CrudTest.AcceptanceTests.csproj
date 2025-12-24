@@ -17,6 +17,12 @@
         <PackageReference Include="nunit" Version="3.13.2" />
         <PackageReference Include="NUnit3TestAdapter" Version="4.1.0" />
         <PackageReference Include="FluentAssertions" Version="6.2.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.2" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="7.0.2" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="7.0.2" />
+        <PackageReference Include="FluentValidation" Version="11.5.1" />
+        <PackageReference Include="libphonenumber-csharp" Version="8.13.22" />
+        <PackageReference Include="MediatR" Version="12.1.1" />
     </ItemGroup>
 
 </Project>

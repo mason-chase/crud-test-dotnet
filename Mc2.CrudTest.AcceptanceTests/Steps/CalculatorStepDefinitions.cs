@@ -20,16 +20,12 @@ public sealed class CalculatorStepDefinitions
     [When("to be filled...")]
     public void WhenTheTwoNumbersAreAdded()
     {
-        //TODO: implement act (action) logic
-
         _scenarioContext.Pending();
     }
 
     [Then("to be filled...")]
     public void ThenTheResultShouldBe(int result)
     {
-        //TODO: implement assert (verification) logic
-
         _scenarioContext.Pending();
     }
 }

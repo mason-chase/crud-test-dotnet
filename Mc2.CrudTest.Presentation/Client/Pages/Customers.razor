@@ -1,0 +1,166 @@
+﻿@page "/customers"
+@inject HttpClient Http
+@using Mc2.CrudTest.Presentation.Shared
+@using Mc2.CrudTest.Presentation.Shared.Commands
+@using System.Net.Http.Json
+@using System.ComponentModel.DataAnnotations
+
+<h1>Customers</h1>
+
+@if (customers == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>DOB</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Bank Account</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cust in customers)
+            {
+                <tr>
+                    <td>@cust.Id</td>
+                    <td>@cust.FirstName</td>
+                    <td>@cust.LastName</td>
+                    <td>@cust.DateOfBirth.ToShortDateString()</td>
+                    <td>@cust.PhoneNumber</td>
+                    <td>@cust.Email</td>
+                    <td>@cust.BankAccountNumber</td>
+                    <td>
+                        <button @onclick="() => Edit(cust)">Edit</button>
+                        <button @onclick="() => Delete(cust.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Create/Update Customer</h2>
+<EditForm Model="@model" OnValidSubmit="Submit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <InputText @bind-Value="model.FirstName" placeholder="First Name" />
+    <InputText @bind-Value="model.LastName" placeholder="Last Name" />
+    <InputDate @bind-Value="model.DateOfBirth" />
+    <InputText @bind-Value="model.PhoneNumber" placeholder="Phone Number" />
+    <InputText @bind-Value="model.Email" placeholder="Email" />
+    <InputText @bind-Value="model.BankAccountNumber" placeholder="Bank Account" />
+
+    <button type="submit">Submit</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@code {
+    private List<CustomerDto> customers;
+    private CustomerModel model = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        customers = await Http.GetFromJsonAsync<List<CustomerDto>>("api/customers");
+    }
+
+    private string? errorMessage;
+
+    private async Task Submit()
+    {
+        errorMessage = null;
+        try
+        {
+            if (model.Id == Guid.Empty)
+            {
+                var response = await Http.PostAsJsonAsync("api/customers", new CreateCustomerCommand(model.FirstName, model.LastName, model.DateOfBirth, model.PhoneNumber, model.Email, model.BankAccountNumber));
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    try
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(errorContent);
+                        if (doc.RootElement.TryGetProperty("error", out var errorElement))
+                        {
+                            errorMessage = errorElement.GetString() ?? "Failed to create customer";
+                        }
+                        else
+                        {
+                            errorMessage = errorContent;
+                        }
+                    }
+                    catch
+                    {
+                        errorMessage = errorContent;
+                    }
+                    return;
+                }
+            }
+            else
+            {
+                var response = await Http.PutAsJsonAsync($"api/customers/{model.Id}", new UpdateCustomerCommand(model.Id, model.FirstName, model.LastName, model.DateOfBirth, model.PhoneNumber, model.Email, model.BankAccountNumber));
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    try
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(errorContent);
+                        if (doc.RootElement.TryGetProperty("error", out var errorElement))
+                        {
+                            errorMessage = errorElement.GetString() ?? "Failed to update customer";
+                        }
+                        else
+                        {
+                            errorMessage = errorContent;
+                        }
+                    }
+                    catch
+                    {
+                        errorMessage = errorContent;
+                    }
+                    return;
+                }
+            }
+            model = new();
+            customers = await Http.GetFromJsonAsync<List<CustomerDto>>("api/customers");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void Edit(CustomerDto cust)
+    {
+        model = new CustomerModel { Id = cust.Id, FirstName = cust.FirstName, LastName = cust.LastName, DateOfBirth = cust.DateOfBirth, PhoneNumber = cust.PhoneNumber, Email = cust.Email, BankAccountNumber = cust.BankAccountNumber };
+    }
+
+    private async Task Delete(Guid id)
+    {
+        await Http.DeleteAsync($"api/customers/{id}");
+        customers = await Http.GetFromJsonAsync<List<CustomerDto>>("api/customers");
+    }
+
+    private class CustomerModel
+    {
+        public Guid Id { get; set; }
+        [Required] public string FirstName { get; set; }
+        [Required] public string LastName { get; set; }
+        [Required] public DateTime DateOfBirth { get; set; }
+        [Required] public string PhoneNumber { get; set; }
+        [Required] public string Email { get; set; }
+        [Required] public string BankAccountNumber { get; set; }
+    }
+}

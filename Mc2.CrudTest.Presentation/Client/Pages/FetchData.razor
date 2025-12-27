@@ -1,4 +1,4 @@
-﻿@page "/fetchdata"
+﻿@* @page "/fetchdata"
 @using Mc2.CrudTest.Presentation.Shared
 @inject HttpClient Http
 
@@ -45,3 +45,4 @@ else
         forecasts = await Http.GetFromJsonAsync<WeatherForecast[]>("WeatherForecast");
     }
 }
+ *@
